@@ -55,6 +55,11 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 } elseif (!in_array($reserva['estado'], ['iniciada', 'finalizada'])) {
                     $error = "La reserva $folio_btla no se puede cerrar: su estado es '{$reserva['estado']}'. Solo se cierran folios iniciados o finalizados; Hostess debe confirmar la llegada primero.";
                     $pdo->rollBack();
+                } elseif (folio_repetido($folio_btla, $folios_previos = $pdo->query("SELECT folio_cierre FROM cuentas_cerradas WHERE id_reserva = " . intval($id_reserva))->fetchAll(PDO::FETCH_COLUMN))) {
+                    // Un mismo folio no se cierra dos veces: cada cuenta adicional de la reserva lleva su letra
+                    $sugerido = folio_sugerido($is_evento ? 'EV' : 'VTA', $id_reserva, $folios_previos);
+                    $error = "El folio $folio_btla ya fue cerrado. Si es otra cuenta de la misma reserva, ciérrala con una letra, por ejemplo <strong>$sugerido</strong>. Si fue un error de captura, el gerente puede corregir el cierre existente.";
+                    $pdo->rollBack();
                 } else {
                     // 2. Insertar en cuentas_cerradas
                     $sql_insert = "INSERT INTO cuentas_cerradas 
@@ -429,6 +434,8 @@ function verificarFolio() {
 
             if (!r.success) {
                 mostrarEstadoFolio(r.message, 'text-red-400', false);
+            } else if (r.repetido) {
+                mostrarEstadoFolio(`${r.folio} ya fue cerrado. Si es otra cuenta de la misma reserva usa una letra: ${r.sugerencia}`, 'text-red-400', false);
             } else if (!r.cerrable) {
                 mostrarEstadoFolio(`${r.folio} · ${r.nombre_cliente} (${r.nombre_rp}) está en estado "${r.estado}". Solo se cierran folios iniciados o finalizados.`, 'text-red-400', false);
             } else {

@@ -49,10 +49,16 @@ try {
     ]);
     $cierres = $stmt_cierres->fetchAll(PDO::FETCH_ASSOC);
 
+    // Un folio exacto solo se cierra una vez; las cuentas adicionales llevan letra (VTA102A, VTA102B...)
+    $folios_previos = array_column($cierres, 'folio_cierre');
+    $repetido = folio_repetido($folio['folio'], $folios_previos);
+
     echo json_encode([
         'success' => true,
         'folio' => $folio['folio'],
-        'cerrable' => in_array($reserva['estado'], ['iniciada', 'finalizada']),
+        'cerrable' => in_array($reserva['estado'], ['iniciada', 'finalizada']) && !$repetido,
+        'repetido' => $repetido,
+        'sugerencia' => $repetido ? folio_sugerido($folio['es_evento'] ? 'EV' : 'VTA', $folio['id'], $folios_previos) : null,
         'estado' => $reserva['estado'],
         'nombre_cliente' => $reserva['nombre_cliente'],
         'nombre_rp' => $reserva['nombre_rp'],

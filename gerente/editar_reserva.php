@@ -22,8 +22,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && ($_POST['accion'] ?? '') === 'guarda
         $stmt_cierres->execute(['id' => $id_reserva]);
         $stmt_upd = $pdo->prepare("UPDATE cuentas_cerradas SET porcentaje_comision = :pct, monto_comision = :monto, propina = :propina, folio_pos = :pos, folio_cierre = :folio, id_reserva = :id_reserva WHERE id = :id");
         $stmt_destino = $pdo->prepare("SELECT id, estado FROM reservas WHERE id = :id");
+        $stmt_folios = $pdo->prepare("SELECT id, folio_cierre FROM cuentas_cerradas WHERE id_reserva = :id");
         $cambios = 0;
         $movidos = [];
+        $folios_usados = []; // [id_reserva destino][folio normalizado] => id del cierre que lo usa
         foreach ($stmt_cierres->fetchAll(PDO::FETCH_ASSOC) as $c) {
             if (!isset($_POST['pct'][$c['id']])) continue;
             $pct = floatval($_POST['pct'][$c['id']]);
@@ -43,6 +45,22 @@ if ($_SERVER["REQUEST_METHOD"] == "POST" && ($_POST['accion'] ?? '') === 'guarda
                 $destino = intval($folio['id']);
                 $movidos[] = $folio['folio'];
             }
+
+            // Un mismo folio no puede repetirse dentro de una reserva (cada cuenta lleva su letra)
+            if (!isset($folios_usados[$destino])) {
+                $folios_usados[$destino] = [];
+                $stmt_folios->execute(['id' => $destino]);
+                foreach ($stmt_folios->fetchAll(PDO::FETCH_ASSOC) as $x) {
+                    // Los cierres de esta reserva se revisan con el folio que traen en el formulario, no con el anterior
+                    if ($destino == $id_reserva && isset($_POST['folio'][$x['id']])) continue;
+                    $folios_usados[$destino][folio_normalizado($x['folio_cierre'])] = $x['id'];
+                }
+            }
+            $clave = folio_normalizado($folio['folio']);
+            if (isset($folios_usados[$destino][$clave]) && $folios_usados[$destino][$clave] != $c['id']) {
+                throw new RuntimeException("El folio {$folio['folio']} ya existe en la reserva VTA$destino. Usa una letra distinta (ej. " . folio_sugerido('VTA', $destino, array_keys($folios_usados[$destino])) . ").");
+            }
+            $folios_usados[$destino][$clave] = $c['id'];
 
             // Mismo cálculo que caja: comisión = venta × %, propina 5% solo si hay comisión
             $venta = floatval($c['venta_total']);
