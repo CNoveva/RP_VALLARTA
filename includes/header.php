@@ -215,6 +215,7 @@ if (in_array($_SESSION['rol'], ['admin', 'gerente'])) {
                             <?php if ($_SESSION['rol'] == 'admin'): ?>
                                 <a href="<?php echo $nav_base; ?>index.php" class="nav-link text-neutral-300 hover:text-white rounded-lg px-3 py-2 text-sm font-medium">Usuarios</a>
                                 <a href="<?php echo $nav_base; ?>eventos.php" class="nav-link text-neutral-300 hover:text-white rounded-lg px-3 py-2 text-sm font-medium">Eventos</a>
+                                <a href="<?php echo $nav_base; ?>exportar_sede.php" class="nav-link text-neutral-300 hover:text-white rounded-lg px-3 py-2 text-sm font-medium">Otras sedes</a>
                             <?php endif; ?>
                             <?php if ($_SESSION['rol'] == 'rp'): ?>
                                 <a href="<?php echo $nav_base; ?>index.php" class="nav-link text-neutral-300 hover:text-white rounded-lg px-3 py-2 text-sm font-medium">Mis Reservas</a>
@@ -280,6 +281,7 @@ if (in_array($_SESSION['rol'], ['admin', 'gerente'])) {
                 <?php if ($_SESSION['rol'] == 'admin'): ?>
                     <a href="<?php echo $nav_base; ?>index.php" class="text-neutral-300 hover:bg-neutral-800 hover:text-white block rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-200">Usuarios</a>
                     <a href="<?php echo $nav_base; ?>eventos.php" class="text-neutral-300 hover:bg-neutral-800 hover:text-white block rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-200">Eventos</a>
+                    <a href="<?php echo $nav_base; ?>exportar_sede.php" class="text-neutral-300 hover:bg-neutral-800 hover:text-white block rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-200">Otras sedes</a>
                 <?php endif; ?>
                 <?php if ($_SESSION['rol'] == 'rp'): ?>
                     <a href="<?php echo $nav_base; ?>index.php" class="text-neutral-300 hover:bg-neutral-800 hover:text-white block rounded-lg px-3 py-2.5 text-base font-medium transition-colors duration-200">Mis Reservas</a>
