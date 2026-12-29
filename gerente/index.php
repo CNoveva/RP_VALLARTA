@@ -255,7 +255,7 @@ $total_reservas = count($ids_contados);
                     ?>
                     <tr class="transition-colors duration-150">
                         <td class="py-3.5 pl-5 pr-3 text-sm font-medium text-white font-mono"><?php echo htmlspecialchars($reserva['folio_cierre'] ?? ('VTA' . $reserva['id'])); ?></td>
-                        <td class="px-3 py-3.5 text-sm font-medium text-white"><?php echo htmlspecialchars($reserva['nombre_cliente']); ?> <span class="text-neutral-500 font-normal whitespace-nowrap">(<?php echo $reserva['num_personas']; ?>p)</span></td>
+                                                <td class="px-3 py-3.5 text-sm font-medium text-white"><?php echo htmlspecialchars($reserva['nombre_cliente']); ?> <span class="text-neutral-500 font-normal whitespace-nowrap">(<?php echo $reserva['num_personas']; ?>p)</span><?php if (!empty($reserva['mesa'])): ?><span class="block text-xs text-neutral-500 font-normal">Mesa <?php echo htmlspecialchars($reserva['mesa']); ?></span><?php endif; ?></td>
                         <td class="px-3 py-3.5 text-sm text-neutral-300"><span class="whitespace-nowrap"><?php echo date('d/m/y', strtotime($reserva['fecha_reserva'])); ?></span> <span class="text-neutral-500 whitespace-nowrap"><?php echo date('h:i A', strtotime($reserva['fecha_reserva'])); ?></span></td>
                         <td class="px-3 py-3.5 text-sm">
                             <span class="font-semibold text-white"><?php echo htmlspecialchars($reserva['nombre_rp']); ?></span>

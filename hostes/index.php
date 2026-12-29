@@ -292,7 +292,8 @@ $dias_semana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
                         <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">RP</th>
                         <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">Tipo RP</th>
                         <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">Hora Reserva</th>
-                        <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider hidden sm:table-cell">Personas</th>
+                                                <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider hidden sm:table-cell">Personas</th>
+                        <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">Mesa</th>
                         <th scope="col" class="px-3 py-3.5 text-left text-xs font-semibold text-neutral-400 uppercase tracking-wider">Estado</th>
                         <th scope="col" class="relative py-3.5 pl-3 pr-5">
                             <span class="sr-only">Acción</span>
@@ -302,7 +303,7 @@ $dias_semana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
                 <tbody id="tabla-reservas-body" class="divide-y divide-neutral-800/50">
                     <?php if (empty($reservas)): ?>
                         <tr id="fila-sin-reservas">
-                            <td colspan="8" class="px-3 py-10 text-sm text-neutral-500 text-center">
+                            <td colspan="9" class="px-3 py-10 text-sm text-neutral-500 text-center">
                                 <?php if ($busqueda !== ''): ?>
                                     No se encontraron reservas con "<?php echo htmlspecialchars($busqueda); ?>" en esta pestaña.
                                 <?php else: ?>
@@ -312,7 +313,7 @@ $dias_semana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
                         </tr>
                     <?php endif; ?>
                     <tr id="fila-sin-coincidencias" class="hidden">
-                        <td colspan="8" class="px-3 py-10 text-sm text-neutral-500 text-center">
+                        <td colspan="9" class="px-3 py-10 text-sm text-neutral-500 text-center">
                             Ninguna reserva de la lista coincide. Presiona Enter para buscar en todas las reservas de la pestaña.
                         </td>
                     </tr>
@@ -327,7 +328,7 @@ $dias_semana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
                                 $fecha_grupo_actual = $fecha_grupo;
                         ?>
                         <tr class="fila-fecha bg-neutral-900/60" data-orden="<?php echo $fecha_grupo; ?>">
-                            <td colspan="8" class="py-2 pl-5 pr-3 text-xs font-semibold uppercase tracking-wider text-amber-500">
+                            <td colspan="9" class="py-2 pl-5 pr-3 text-xs font-semibold uppercase tracking-wider text-amber-500">
                                 <?php echo $dias_semana[date('w', strtotime($fecha_grupo))] . ' ' . date('d/m/Y', strtotime($fecha_grupo)); ?>
                                 <?php if ($fecha_grupo == turno_hoy()): ?><span class="ml-2 rounded-md bg-amber-500/15 px-2 py-0.5 text-amber-400">Hoy</span><?php endif; ?>
                             </td>
@@ -345,13 +346,14 @@ $dias_semana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
                         ?>
                         <tr id="reserva-<?php echo $reserva['id']; ?>" class="fila-reserva <?php echo $color_fondo; ?> transition-colors duration-150"
                             data-orden="<?php echo htmlspecialchars($reserva['fecha_reserva']); ?>"
-                            data-busqueda="<?php echo htmlspecialchars('VTA' . $reserva['id'] . ' ' . $reserva['nombre_cliente'] . ' ' . $reserva['nombre_rp']); ?>">
+                            data-busqueda="<?php echo htmlspecialchars('VTA' . $reserva['id'] . ' ' . $reserva['nombre_cliente'] . ' ' . $reserva['nombre_rp'] . ' ' . ($reserva['mesa'] ?? '')); ?>">
                             <td class="whitespace-nowrap py-3.5 pl-5 pr-3 text-sm font-medium text-white"><?php echo 'VTA' . $reserva['id']; ?></td>
                             <td class="whitespace-nowrap py-3.5 pl-3 pr-3 text-sm font-medium text-white"><?php echo htmlspecialchars($reserva['nombre_cliente']); ?></td>
                             <td class="whitespace-nowrap px-3 py-3.5 text-sm font-semibold text-white"><?php echo htmlspecialchars($reserva['nombre_rp']); ?></td>
                             <td class="whitespace-nowrap px-3 py-3.5 text-sm text-neutral-400"><?php echo htmlspecialchars($reserva['tipo_rp'] ?? '-'); ?></td>
                             <td class="whitespace-nowrap px-3 py-3.5 text-sm text-neutral-300"><?php echo date('d/m/Y h:i A', strtotime($reserva['fecha_reserva'])); ?></td>
                             <td class="whitespace-nowrap px-3 py-3.5 text-sm text-neutral-300 hidden sm:table-cell"><span id="personas-<?php echo $reserva['id']; ?>"><?php echo $reserva['num_personas']; ?></span></td>
+                            <td class="whitespace-nowrap px-3 py-3.5 text-sm font-semibold text-white"><span id="mesa-<?php echo $reserva['id']; ?>"><?php echo !empty($reserva['mesa']) ? htmlspecialchars($reserva['mesa']) : '<span class="text-neutral-600 font-normal">—</span>'; ?></span></td>
                             <td class="whitespace-nowrap px-3 py-3.5 text-sm">
                                 <span class="inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold <?php echo $color_span; ?>">
                                     <?php echo htmlspecialchars(ucfirst($reserva['estado'])); ?>
@@ -371,6 +373,9 @@ $dias_semana = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes',
                                     <div class="flex flex-col space-y-1.5">
                                         <button onclick="cambiarPersonas(<?php echo $reserva['id']; ?>)" class="text-amber-500 hover:text-amber-400 font-semibold transition-colors duration-200">
                                             Cambiar personas
+                                        </button>
+                                        <button onclick="cambiarMesa(<?php echo $reserva['id']; ?>)" class="text-amber-500/80 hover:text-amber-400 transition-colors duration-200">
+                                            Cambiar mesa
                                         </button>
                                         <button onclick="reimprimirTicket(<?php echo $reserva['id']; ?>)" class="text-neutral-400 hover:text-white transition-colors duration-200">
                                             Reimprimir Ticket
@@ -735,7 +740,7 @@ const currentTab = '<?php echo $filtro_tab; ?>';
             encabezado.className = 'fila-fecha bg-neutral-900/60';
             encabezado.dataset.orden = reserva.fecha_grupo;
             encabezado.innerHTML = `
-                <td colspan="8" class="py-2 pl-5 pr-3 text-xs font-semibold uppercase tracking-wider text-amber-500">
+                <td colspan="9" class="py-2 pl-5 pr-3 text-xs font-semibold uppercase tracking-wider text-amber-500">
                     ${escaparHtml(reserva.fecha_grupo_etiqueta)}
                     ${reserva.es_hoy ? '<span class="ml-2 rounded-md bg-amber-500/15 px-2 py-0.5 text-amber-400">Hoy</span>' : ''}
                 </td>
@@ -773,6 +778,7 @@ const currentTab = '<?php echo $filtro_tab; ?>';
                         <td class="whitespace-nowrap px-3 py-3.5 text-sm text-neutral-400">${escaparHtml(reserva.tipo_rp || '-')}</td>
                         <td class="whitespace-nowrap px-3 py-3.5 text-sm text-neutral-300">${reserva.fecha_reserva_formato}</td>
                         <td class="whitespace-nowrap px-3 py-3.5 text-sm text-neutral-300 hidden sm:table-cell">${reserva.num_personas}</td>
+                        <td class="whitespace-nowrap px-3 py-3.5 text-sm font-semibold text-white"><span id="mesa-${reserva.id}"><span class="text-neutral-600 font-normal">—</span></span></td>
                         <td class="whitespace-nowrap px-3 py-3.5 text-sm">
                             <span class="inline-flex rounded-lg bg-blue-500/15 px-2.5 py-1 text-xs font-semibold text-blue-400">Nueva</span>
                         </td>
@@ -799,7 +805,10 @@ const currentTab = '<?php echo $filtro_tab; ?>';
 
     // Función para el botón "Confirmar Llegada"
     async function confirmarLlegada(idReserva) {
-        if (!confirm('¿Confirmar la llegada de esta reserva?')) {
+        // Al iniciar la reserva se registra la mesa a la que se asigna
+        const mesa = prompt('Confirmar llegada de la reserva VTA' + idReserva + '.\n¿A qué mesa se asigna?', '');
+        if (mesa === null || mesa.trim() === '') {
+            if (mesa !== null) alert('Escribe el nombre de la mesa para iniciar la reserva.');
             const btn = document.getElementById('btn-conf-' + idReserva);
             if (btn) btn.disabled = false;
             return;
@@ -807,6 +816,7 @@ const currentTab = '<?php echo $filtro_tab; ?>';
         try {
             const formData = new FormData();
             formData.append('id_reserva', idReserva);
+            formData.append('mesa', mesa.trim());
             const response = await fetch('../api/confirmar_llegada.php', {
                 method: 'POST',
                 body: formData
@@ -821,9 +831,17 @@ const currentTab = '<?php echo $filtro_tab; ?>';
                     actualizarEncabezadosFecha();
                 } else {
                     tr.classList.add('bg-amber-500/5');
-                    tr.cells[6].innerHTML = `<span class="inline-flex rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-400">Iniciada</span>`;
-                    tr.cells[7].innerHTML = `
+                    const celdaMesa = document.getElementById('mesa-' + idReserva);
+                    if (celdaMesa) celdaMesa.textContent = resultado.mesa;
+                    tr.cells[7].innerHTML = `<span class="inline-flex rounded-lg bg-amber-500/15 px-2.5 py-1 text-xs font-semibold text-amber-400">Iniciada</span>`;
+                    tr.cells[8].innerHTML = `
                         <div class="flex flex-col space-y-1.5">
+                            <button onclick="cambiarPersonas(${idReserva})" class="text-amber-500 hover:text-amber-400 font-semibold transition-colors duration-200">
+                                Cambiar personas
+                            </button>
+                            <button onclick="cambiarMesa(${idReserva})" class="text-amber-500/80 hover:text-amber-400 transition-colors duration-200">
+                                Cambiar mesa
+                            </button>
                             <button onclick="reimprimirTicket(${idReserva})" class="text-neutral-400 hover:text-white transition-colors duration-200">
                                 Reimprimir Ticket
                             </button>
@@ -845,6 +863,29 @@ const currentTab = '<?php echo $filtro_tab; ?>';
             console.error('Error al confirmar llegada:', error);
             const btn = document.getElementById('btn-conf-' + idReserva);
             if (btn) btn.disabled = false;
+        }
+    }
+
+    // Hostess cambia la mesa de una reserva iniciada
+    async function cambiarMesa(idReserva) {
+        const celda = document.getElementById('mesa-' + idReserva);
+        const actual = celda && !celda.querySelector('span') ? celda.textContent.trim() : '';
+        const respuesta = prompt('Mesa de la reserva VTA' + idReserva + ':', actual);
+        if (respuesta === null) return;
+        if (respuesta.trim() === '') { alert('Escribe el nombre de la mesa.'); return; }
+        try {
+            const formData = new FormData();
+            formData.append('id_reserva', idReserva);
+            formData.append('mesa', respuesta.trim());
+            const response = await fetch('../api/actualizar_mesa.php', { method: 'POST', body: formData });
+            const resultado = await response.json();
+            if (resultado.success) {
+                if (celda) celda.textContent = resultado.mesa;
+            } else {
+                alert('Error: ' + resultado.message);
+            }
+        } catch (error) {
+            console.error('Error al cambiar mesa:', error);
         }
     }
 
@@ -898,8 +939,8 @@ const currentTab = '<?php echo $filtro_tab; ?>';
             const resultado = await response.json();
             if (resultado.success) {
                 const tr = document.getElementById(`reserva-${idReserva}`);
-                tr.cells[6].innerHTML = `<span class="inline-flex rounded-lg bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-400">Inasistente</span>`;
-                tr.cells[7].innerHTML = '';
+                tr.cells[7].innerHTML = `<span class="inline-flex rounded-lg bg-red-500/15 px-2.5 py-1 text-xs font-semibold text-red-400">Inasistente</span>`;
+                tr.cells[8].innerHTML = '';
                 tr.classList.add('opacity-40');
             } else {
                 alert('Error: ' + resultado.message);
@@ -928,9 +969,11 @@ const currentTab = '<?php echo $filtro_tab; ?>';
                     tr.remove();
                     actualizarEncabezadosFecha();
                 } else {
-                    tr.classList.remove('bg-amber-500/5');
-                    tr.cells[6].innerHTML = `<span class="inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold bg-blue-500/15 text-blue-400">Nueva</span>`;
-                    tr.cells[7].innerHTML = `
+                                        tr.classList.remove('bg-amber-500/5');
+                    const celdaMesa = document.getElementById('mesa-' + idReserva);
+                    if (celdaMesa) celdaMesa.innerHTML = '<span class="text-neutral-600 font-normal">—</span>';
+                    tr.cells[7].innerHTML = `<span class="inline-flex rounded-lg px-2.5 py-1 text-xs font-semibold bg-blue-500/15 text-blue-400">Nueva</span>`;
+                    tr.cells[8].innerHTML = `
                         <div class="flex flex-col space-y-1.5">
                             <button id="btn-conf-${idReserva}" onclick="this.disabled=true; confirmarLlegada(${idReserva})" class="text-amber-500 hover:text-amber-400 font-semibold transition-colors duration-200">
                                 Confirmar Llegada

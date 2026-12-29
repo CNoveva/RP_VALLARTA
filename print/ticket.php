@@ -73,7 +73,8 @@ $folio = "VTA" . $reserva['id'];
 
     <div class="ticket-body">
         <p><strong>CLIENTE:</strong> <?php echo htmlspecialchars($reserva['nombre_cliente']); ?></p>
-        <p><strong>PERSONAS:</strong> <?php echo $reserva['num_personas']; ?></p>
+                <p><strong>PERSONAS:</strong> <?php echo $reserva['num_personas']; ?></p>
+                <?php if (!empty($reserva['mesa'])): ?><p><strong>MESA:</strong> <?php echo htmlspecialchars($reserva['mesa']); ?></p><?php endif; ?>
         <p><strong>H RESERVA:</strong> <?php echo date('h:i A', strtotime($reserva['fecha_reserva'])); ?></p>
         <p><strong>RP:</strong> <?php echo htmlspecialchars($reserva['nombre_rp']); ?></p>
         <p><strong>TIPO:</strong> <?php echo htmlspecialchars($reserva['tipo_rp'] ?? '-'); ?></p>

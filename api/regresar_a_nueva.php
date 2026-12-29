@@ -22,7 +22,7 @@ if ($id_reserva > 0) {
 
         if ($reserva && $reserva['estado'] === 'iniciada') {
             $sql = "UPDATE reservas 
-                    SET estado = 'nueva', fecha_llegada = NULL 
+                                        SET estado = 'nueva', fecha_llegada = NULL, mesa = NULL
                     WHERE id = :id";
             $stmt = $pdo->prepare($sql);
             $stmt->execute([':id' => $id_reserva]);
